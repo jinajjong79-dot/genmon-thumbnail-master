@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Thumbnail Master</title>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -42,6 +42,9 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .main{padding:24px;max-width:1400px;margin:0 auto}
 .tab-content{display:none}
 .tab-content.active{display:block}
+.section-header{margin-bottom:20px}
+.section-header h2{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:var(--text-main);margin-bottom:4px}
+.section-header p{font-size:13px;color:var(--text-sub)}
 
 /* REFERENCE TAB */
 .ref-controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:center}
@@ -51,7 +54,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .cat-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:600}
 .sort-select{background:var(--surface-container);border:1px solid var(--card-border);color:var(--text-main);padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;margin-left:auto}
 .sort-select:focus{outline:none;border-color:var(--primary)}
-.pattern-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .pattern-label{font-size:12px;color:var(--text-sub);align-self:center;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .pat-btn{background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-sub);font-size:12px;padding:4px 12px;border-radius:12px;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif}
 .pat-btn:hover{border-color:var(--on-surface-variant);color:var(--text-main)}
@@ -79,7 +81,61 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .coming-soon .material-icons-outlined{font-size:48px;color:var(--surface-bright);margin-bottom:12px}
 .coming-soon h3{font-size:18px;color:var(--text-sub);margin-bottom:8px}
 
-/* PLAN TAB */
+/* ============================================
+   THUMBNAIL GENERATOR (새 기능)
+   ============================================ */
+.gen-section{background:var(--surface-container);border:1px solid var(--card-border);border-radius:16px;padding:24px;margin-bottom:24px}
+.gen-section-title{font-family:'Manrope',sans-serif;font-size:18px;font-weight:800;color:var(--text-main);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.gen-section-title .material-icons-outlined{color:var(--primary);font-size:22px}
+.gen-section-subtitle{font-size:12px;color:var(--text-sub);margin-bottom:20px}
+.gen-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+@media(max-width:900px){.gen-layout{grid-template-columns:1fr}}
+
+/* Canvas preview area */
+.canvas-wrap{background:var(--surface-container-low);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;position:relative}
+.canvas-wrap canvas{width:100%;height:auto;display:block;border-radius:11px}
+.canvas-placeholder{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1e2e,#2d2d44)}
+.canvas-placeholder .ph-text{text-align:center;color:var(--text-sub)}
+.canvas-placeholder .ph-text .material-icons-outlined{font-size:40px;color:var(--surface-bright);display:block;margin-bottom:8px}
+.canvas-placeholder .ph-text p{font-size:13px}
+.canvas-actions{display:flex;gap:8px;padding:12px;flex-wrap:wrap}
+.btn-generate{flex:1;background:var(--primary);color:var(--on-primary);border:none;padding:11px 16px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+.btn-generate:hover{background:var(--primary-container);transform:translateY(-1px)}
+.btn-generate .material-icons-outlined{font-size:18px}
+.btn-download{background:var(--surface-container-high);color:var(--text-main);border:1px solid var(--card-border);padding:11px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;transition:.2s}
+.btn-download:hover{border-color:var(--primary);color:var(--primary)}
+.btn-download:disabled{opacity:.4;cursor:not-allowed}
+.btn-download .material-icons-outlined{font-size:16px}
+.miricanvas-btn-sm{display:flex;align-items:center;gap:5px;padding:11px 14px;background:transparent;border:1px solid var(--outline-variant);color:var(--on-surface-variant);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;transition:.2s}
+.miricanvas-btn-sm:hover{border-color:var(--primary);color:var(--primary)}
+.miricanvas-btn-sm .material-icons-outlined{font-size:15px}
+
+/* Generator controls */
+.gen-controls{display:flex;flex-direction:column;gap:14px}
+.ctrl-group{display:flex;flex-direction:column;gap:6px}
+.ctrl-label{font-size:11px;font-weight:700;color:var(--text-sub);text-transform:uppercase;letter-spacing:.6px}
+.ctrl-input{background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:9px 12px;border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;width:100%;transition:.2s}
+.ctrl-input:focus{outline:none;border-color:var(--primary)}
+.ctrl-input::placeholder{color:var(--text-sub)}
+.ctrl-seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg-btn{flex:1;min-width:60px;background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-sub);font-size:12px;padding:7px 6px;border-radius:6px;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;font-weight:500;text-align:center;white-space:nowrap}
+.seg-btn:hover{border-color:var(--on-surface-variant);color:var(--text-main)}
+.seg-btn.active{background:var(--surface-container-high);color:var(--primary);border-color:var(--primary)}
+.color-row{display:flex;gap:8px;align-items:center}
+.color-swatch-pick{width:36px;height:36px;border-radius:8px;border:2px solid var(--card-border);cursor:pointer;padding:0;overflow:hidden;background:none}
+.color-swatch-pick::-webkit-color-swatch-wrapper{padding:0}
+.color-swatch-pick::-webkit-color-swatch{border:none;border-radius:6px}
+.color-hex{flex:1;background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:7px 10px;border-radius:8px;font-size:12px;font-family:'Inter',sans-serif}
+.color-hex:focus{outline:none;border-color:var(--primary)}
+.preset-colors{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.preset-dot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.2s;flex-shrink:0}
+.preset-dot:hover{transform:scale(1.2);border-color:var(--text-main)}
+.slider-wrap{display:flex;align-items:center;gap:10px}
+.ctrl-slider{flex:1;accent-color:var(--primary);cursor:pointer;height:4px}
+.slider-val{font-size:12px;color:var(--text-main);min-width:32px;text-align:right;font-weight:600}
+.ctrl-divider{height:1px;background:var(--card-border)}
+
+/* PLAN TAB (existing section) */
 .plan-layout{display:grid;grid-template-columns:1fr 380px;gap:24px}
 @media(max-width:900px){.plan-layout{grid-template-columns:1fr}}
 .plan-preview{background:var(--surface-container);border:1px solid var(--card-border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px}
@@ -96,23 +152,19 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .kw-input{flex:1;background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:8px 12px;border-radius:8px;font-size:13px;font-family:'Inter',sans-serif}
 .kw-input:focus{outline:none;border-color:var(--primary)}
 .kw-input::placeholder{color:var(--text-sub)}
-.gen-btn{background:var(--primary);color:var(--on-primary);border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap}
-.gen-btn:hover{background:var(--primary-container)}
+.gen-btn-sm{background:var(--primary);color:var(--on-primary);border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap}
+.gen-btn-sm:hover{background:var(--primary-container)}
 .title-list{display:flex;flex-direction:column;gap:6px}
 .title-item{background:var(--surface-container-low);border:1px solid var(--card-border);border-radius:6px;padding:8px 10px;font-size:12px;color:var(--text-main);cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;transition:.2s;line-height:1.4}
 .title-item:hover{border-color:var(--primary);background:var(--surface-container-high)}
 .copy-icon{color:var(--text-sub);font-size:14px;flex-shrink:0;margin-top:2px}
 .title-item:hover .copy-icon{color:var(--primary)}
-.copied-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:.3s;pointer-events:none}
-.copied-toast.show{opacity:1}
-
 .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .guide-item{background:var(--surface-container-low);border-radius:6px;padding:8px;text-align:center}
 .guide-item .label{font-size:10px;color:var(--text-sub);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
 .guide-item .value{font-size:12px;color:var(--text-main);font-weight:600}
 .color-swatches{display:flex;gap:6px;margin-top:6px}
 .swatch{width:24px;height:24px;border-radius:50%;border:2px solid var(--card-border)}
-
 .prompt-area{width:100%;background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:10px;border-radius:8px;font-size:12px;font-family:'Inter',sans-serif;resize:vertical;min-height:80px;line-height:1.5}
 .prompt-area::placeholder{color:var(--text-sub)}
 .copy-prompt-btn{margin-top:8px;width:100%;background:var(--surface-container-high);border:1px solid var(--card-border);color:var(--on-surface);padding:7px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;font-weight:600;transition:.2s}
@@ -128,10 +180,8 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .score-card .metric-val{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:var(--text-main);margin-bottom:2px}
 .score-card .metric-label{font-size:11px;color:var(--text-sub);text-transform:uppercase;letter-spacing:.5px}
 .score-card .metric-sub{font-size:10px;color:var(--on-surface-variant);margin-top:4px}
-
 .analysis-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:900px){.analysis-cols{grid-template-columns:1fr}}
-
 .ab-zone{border:2px dashed var(--card-border);border-radius:12px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden;background:var(--surface-container-low)}
 .ab-zone:hover{border-color:var(--primary)}
 .ab-zone img{width:100%;height:100%;object-fit:cover;border-radius:10px}
@@ -140,7 +190,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .ab-zone .upload-hint span{font-size:12px}
 .ab-memo{width:100%;background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:8px 10px;border-radius:6px;font-size:12px;font-family:'Inter',sans-serif;margin-top:8px;resize:none}
 .hidden-input{display:none}
-
 .checklist{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
 .check-item{display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--surface-container-low);border-radius:8px;cursor:pointer;transition:.2s;border:1px solid transparent}
 .check-item:hover{background:var(--surface-container)}
@@ -151,10 +200,9 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .score-display{background:var(--surface-container);border-radius:10px;padding:16px;text-align:center;margin-top:8px}
 .score-display .big-score{font-family:'Manrope',sans-serif;font-size:40px;font-weight:800;color:var(--primary)}
 .score-display .score-sub{font-size:12px;color:var(--text-sub);margin-top:4px}
-
 .bench-row{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .bench-item{display:flex;flex-direction:column;gap:4px}
-.bench-label{font-size:12px;color:var(--text-sub);display:flex;justify-content:space-between}
+.bench-label{font-size:12px;color:var(--text-sub);display:flex;justify-content:space-between;align-items:center}
 .bench-bar-wrap{background:var(--surface-container-low);border-radius:4px;height:8px;overflow:hidden}
 .bench-bar{height:100%;border-radius:4px;transition:.5s}
 .bench-bar.ref{background:var(--surface-bright)}
@@ -162,23 +210,16 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 .bench-input{background:var(--surface-container-low);border:1px solid var(--card-border);color:var(--text-main);padding:6px 10px;border-radius:6px;font-size:12px;font-family:'Inter',sans-serif;width:80px;text-align:right}
 .bench-input:focus{outline:none;border-color:var(--primary)}
 .bench-input-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-sub)}
-
-/* SECTION HEADER */
-.section-header{margin-bottom:20px}
-.section-header h2{font-family:'Manrope',sans-serif;font-size:22px;font-weight:800;color:var(--text-main);margin-bottom:4px}
-.section-header p{font-size:13px;color:var(--text-sub)}
-
-/* PANEL TITLE */
-.panel-section-title{font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.panel-section-title .material-icons-outlined{color:var(--primary);font-size:18px}
-
-/* AB section title */
 .ab-section{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:20px}
 .ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 .ab-item h4{font-size:13px;font-weight:700;color:var(--text-main);margin-bottom:8px}
-
-/* util */
+.panel-section-title{font-family:'Manrope',sans-serif;font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel-section-title .material-icons-outlined{color:var(--primary);font-size:18px}
 .divider{height:1px;background:var(--card-border);margin:8px 0}
+
+/* TOAST */
+.copied-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.copied-toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -187,16 +228,13 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
   <div class="nav-brand">🎯 Thumbnail Master</div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="switchTab('ref',this)">
-      <span class="material-icons-outlined">image_search</span>
-      레퍼런스
+      <span class="material-icons-outlined">image_search</span>레퍼런스
     </button>
     <button class="nav-tab" onclick="switchTab('plan',this)">
-      <span class="material-icons-outlined">edit_note</span>
-      기획
+      <span class="material-icons-outlined">edit_note</span>기획
     </button>
     <button class="nav-tab" onclick="switchTab('analysis',this)">
-      <span class="material-icons-outlined">analytics</span>
-      분석
+      <span class="material-icons-outlined">analytics</span>분석
     </button>
   </div>
 </nav>
@@ -209,14 +247,13 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
     <h2>레퍼런스 <span style="color:var(--text-sub);font-weight:400">Reference</span></h2>
     <p>4개 채널 · 80개 영상 · 실제 YouTube 데이터 (2026-04-16 기준)</p>
   </div>
-
   <div class="ref-controls">
     <div class="cat-filters">
       <button class="cat-btn active" onclick="filterCat('All',this)">전체</button>
       <button class="cat-btn" onclick="filterCat('Health',this)">건강 Health</button>
       <button class="cat-btn" onclick="filterCat('Psychology',this)">심리 Psychology</button>
-      <button class="cat-btn coming" onclick="filterCat('Travel',this)">여행 Travel</button>
-      <button class="cat-btn coming" onclick="filterCat('Healing',this)">힐링 Healing</button>
+      <button class="cat-btn" onclick="filterCat('Travel',this)">여행 Travel</button>
+      <button class="cat-btn" onclick="filterCat('Healing',this)">힐링 Healing</button>
     </div>
     <select class="sort-select" onchange="sortVideos(this.value)">
       <option value="views">조회수순</option>
@@ -224,7 +261,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
       <option value="duration">길이순</option>
     </select>
   </div>
-
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
     <span class="pattern-label">패턴</span>
     <button class="pat-btn active" onclick="filterPattern('All',this)">전체</button>
@@ -233,7 +269,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
     <button class="pat-btn" onclick="filterPattern('Number',this)">숫자형</button>
     <button class="pat-btn" onclick="filterPattern('Minimal',this)">미니멀형</button>
   </div>
-
   <div class="video-grid" id="video-grid"></div>
 </div>
 
@@ -241,9 +276,136 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 <div id="tab-plan" class="tab-content">
   <div class="section-header">
     <h2>기획 <span style="color:var(--text-sub);font-weight:400">Plan</span></h2>
-    <p>레퍼런스를 선택하고 SEO 제목·썸네일 컨셉을 기획하세요</p>
+    <p>썸네일 초안을 3초 만에 생성하고, 미리캔버스에서 다듬으세요</p>
   </div>
 
+  <!-- ★ 썸네일 빠른 초안 생성기 ★ -->
+  <div class="gen-section">
+    <div class="gen-section-title">
+      <span class="material-icons-outlined">auto_fix_high</span>
+      빠른 썸네일 초안 생성기
+    </div>
+    <p class="gen-section-subtitle">제목 입력 → 패턴 선택 → 생성 버튼. 3초 만에 초안이 나옵니다.</p>
+
+    <div class="gen-layout">
+
+      <!-- LEFT: Canvas 미리보기 + 액션 버튼 -->
+      <div>
+        <div class="canvas-wrap">
+          <div class="canvas-placeholder" id="canvas-placeholder">
+            <div class="ph-text">
+              <span class="material-icons-outlined">image</span>
+              <p>제목과 옵션을 입력하고<br>"썸네일 생성" 버튼을 누르세요</p>
+            </div>
+          </div>
+          <canvas id="thumb-canvas" width="1280" height="720" style="display:none"></canvas>
+        </div>
+        <div class="canvas-actions">
+          <button class="btn-generate" onclick="generateThumbnail()">
+            <span class="material-icons-outlined">auto_fix_high</span>
+            썸네일 생성
+          </button>
+          <button class="btn-download" id="btn-dl" onclick="downloadThumb()" disabled>
+            <span class="material-icons-outlined">download</span>
+            PNG 저장
+          </button>
+          <a href="https://www.miricanvas.com/ko" target="_blank" rel="noopener" class="miricanvas-btn-sm">
+            <span class="material-icons-outlined">open_in_new</span>
+            미리캔버스
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: Controls -->
+      <div class="gen-controls">
+
+        <!-- 메인 제목 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">메인 제목</label>
+          <textarea id="g-title" class="ctrl-input" rows="2" placeholder="예: 아이한테 소리 지른 밤, 잠이 안 오는 이유" style="resize:vertical"></textarea>
+        </div>
+
+        <!-- 서브텍스트 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">서브텍스트 <span style="font-weight:400;text-transform:none;font-size:10px">(선택)</span></label>
+          <input id="g-sub" class="ctrl-input" type="text" placeholder="예: 뇌과학으로 밝힌 감정 조절의 비밀">
+        </div>
+
+        <!-- 카테고리 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">카테고리</label>
+          <div class="ctrl-seg">
+            <button class="seg-btn active" data-cat="Health" onclick="selectSeg(this,'cat')">건강</button>
+            <button class="seg-btn" data-cat="Psychology" onclick="selectSeg(this,'cat')">심리</button>
+            <button class="seg-btn" data-cat="Travel" onclick="selectSeg(this,'cat')">여행</button>
+            <button class="seg-btn" data-cat="Healing" onclick="selectSeg(this,'cat')">힐링</button>
+          </div>
+        </div>
+
+        <!-- 패턴 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">레이아웃 패턴</label>
+          <div class="ctrl-seg">
+            <button class="seg-btn active" data-pat="Text" onclick="selectSeg(this,'pat')">텍스트형</button>
+            <button class="seg-btn" data-pat="Person" onclick="selectSeg(this,'pat')">인물형</button>
+            <button class="seg-btn" data-pat="Number" onclick="selectSeg(this,'pat')">숫자형</button>
+            <button class="seg-btn" data-pat="Minimal" onclick="selectSeg(this,'pat')">미니멀</button>
+          </div>
+        </div>
+
+        <div class="ctrl-divider"></div>
+
+        <!-- 배경색 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">배경색</label>
+          <div class="color-row">
+            <input type="color" id="g-bg" class="color-swatch-pick" value="#1e1e2e" oninput="syncColor('g-bg','g-bg-hex')">
+            <input type="text" id="g-bg-hex" class="color-hex" value="#1e1e2e" maxlength="7" oninput="syncHex('g-bg-hex','g-bg')">
+          </div>
+          <div class="preset-colors" id="bg-presets"></div>
+        </div>
+
+        <!-- 텍스트색 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">텍스트 색상</label>
+          <div class="color-row">
+            <input type="color" id="g-fg" class="color-swatch-pick" value="#f5f5f5" oninput="syncColor('g-fg','g-fg-hex')">
+            <input type="text" id="g-fg-hex" class="color-hex" value="#f5f5f5" maxlength="7" oninput="syncHex('g-fg-hex','g-fg')">
+          </div>
+          <div class="preset-colors" id="fg-presets"></div>
+        </div>
+
+        <!-- 강조색 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">강조색 (포인트)</label>
+          <div class="color-row">
+            <input type="color" id="g-accent" class="color-swatch-pick" value="#4edea3" oninput="syncColor('g-accent','g-accent-hex')">
+            <input type="text" id="g-accent-hex" class="color-hex" value="#4edea3" maxlength="7" oninput="syncHex('g-accent-hex','g-accent')">
+          </div>
+        </div>
+
+        <div class="ctrl-divider"></div>
+
+        <!-- 폰트 크기 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">제목 폰트 크기</label>
+          <div class="slider-wrap">
+            <input type="range" id="g-fontsize" class="ctrl-slider" min="48" max="120" value="80" oninput="document.getElementById('g-fontsize-val').textContent=this.value">
+            <span class="slider-val" id="g-fontsize-val">80</span>
+          </div>
+        </div>
+
+        <!-- 채널 이름 -->
+        <div class="ctrl-group">
+          <label class="ctrl-label">채널 이름 <span style="font-weight:400;text-transform:none;font-size:10px">(워터마크)</span></label>
+          <input id="g-channel" class="ctrl-input" type="text" placeholder="예: 공부하는아빠" value="">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 기존: 레퍼런스 연동 + SEO 생성기 -->
   <div class="plan-layout">
     <div class="plan-preview">
       <h3>선택한 레퍼런스</h3>
@@ -263,13 +425,11 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
     </div>
 
     <div class="plan-panel">
-
-      <!-- SEO 제목 생성기 -->
       <div class="panel-card">
         <h4><span class="material-icons-outlined">title</span>SEO 제목 생성기</h4>
         <div class="kw-input-row">
           <input id="kw-input" class="kw-input" type="text" placeholder="키워드 입력 (예: 번아웃, 다이어트)">
-          <button class="gen-btn" onclick="generateTitles()">생성</button>
+          <button class="gen-btn-sm" onclick="generateTitles()">생성</button>
         </div>
         <div style="height:8px"></div>
         <div class="title-list" id="title-list">
@@ -277,10 +437,9 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
         </div>
       </div>
 
-      <!-- 썸네일 컨셉 가이드 -->
       <div class="panel-card">
         <h4><span class="material-icons-outlined">palette</span>썸네일 컨셉 가이드</h4>
-        <div class="guide-grid" id="concept-guide">
+        <div class="guide-grid">
           <div class="guide-item"><div class="label">패턴 유형</div><div class="value" id="guide-pattern">-</div></div>
           <div class="guide-item"><div class="label">텍스트 배치</div><div class="value" id="guide-text-pos">-</div></div>
           <div class="guide-item" style="grid-column:1/-1"><div class="label">권장 색상</div><div class="color-swatches" id="guide-colors"></div></div>
@@ -288,7 +447,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
         <p style="font-size:11px;color:var(--text-sub);margin-top:8px">* 레퍼런스를 선택하면 자동으로 채워집니다</p>
       </div>
 
-      <!-- AI 이미지 프롬프트 -->
       <div class="panel-card">
         <h4><span class="material-icons-outlined">auto_awesome</span>AI 이미지 프롬프트</h4>
         <textarea id="prompt-output" class="prompt-area" placeholder="키워드를 입력하고 생성하면 프롬프트가 나타납니다"></textarea>
@@ -297,7 +455,6 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
           프롬프트 복사
         </button>
       </div>
-
     </div>
   </div>
 </div>
@@ -308,57 +465,21 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
     <h2>분석 <span style="color:var(--text-sub);font-weight:400">Analysis</span></h2>
     <p>썸네일 품질 체크 · A/B 비교 · 벤치마크 비교</p>
   </div>
-
-  <!-- 스코어카드 메트릭 -->
   <div class="analysis-grid">
-    <div class="score-card">
-      <span class="material-icons-outlined metric-icon">mouse</span>
-      <div class="metric-val">3.2%</div>
-      <div class="metric-label">CTR</div>
-      <div class="metric-sub">Click-through Rate</div>
-    </div>
-    <div class="score-card">
-      <span class="material-icons-outlined metric-icon">visibility</span>
-      <div class="metric-val">12.4K</div>
-      <div class="metric-label">Impressions</div>
-      <div class="metric-sub">노출 횟수</div>
-    </div>
-    <div class="score-card">
-      <span class="material-icons-outlined metric-icon">schedule</span>
-      <div class="metric-val">68%</div>
-      <div class="metric-label">Retention</div>
-      <div class="metric-sub">평균 시청 유지율</div>
-    </div>
-    <div class="score-card">
-      <span class="material-icons-outlined metric-icon">thumb_up</span>
-      <div class="metric-val">4.8%</div>
-      <div class="metric-label">Engagement</div>
-      <div class="metric-sub">좋아요/댓글 비율</div>
-    </div>
-    <div class="score-card">
-      <span class="material-icons-outlined metric-icon">play_circle</span>
-      <div class="metric-val">8:24</div>
-      <div class="metric-label">View Duration</div>
-      <div class="metric-sub">평균 시청 시간</div>
-    </div>
+    <div class="score-card"><span class="material-icons-outlined metric-icon">mouse</span><div class="metric-val">3.2%</div><div class="metric-label">CTR</div><div class="metric-sub">Click-through Rate</div></div>
+    <div class="score-card"><span class="material-icons-outlined metric-icon">visibility</span><div class="metric-val">12.4K</div><div class="metric-label">Impressions</div><div class="metric-sub">노출 횟수</div></div>
+    <div class="score-card"><span class="material-icons-outlined metric-icon">schedule</span><div class="metric-val">68%</div><div class="metric-label">Retention</div><div class="metric-sub">평균 시청 유지율</div></div>
+    <div class="score-card"><span class="material-icons-outlined metric-icon">thumb_up</span><div class="metric-val">4.8%</div><div class="metric-label">Engagement</div><div class="metric-sub">좋아요/댓글 비율</div></div>
+    <div class="score-card"><span class="material-icons-outlined metric-icon">play_circle</span><div class="metric-val">8:24</div><div class="metric-label">View Duration</div><div class="metric-sub">평균 시청 시간</div></div>
   </div>
-
   <div class="analysis-cols">
-
-    <!-- A/B 비교 -->
     <div class="ab-section">
-      <div class="panel-section-title">
-        <span class="material-icons-outlined">compare</span>
-        A/B 썸네일 비교
-      </div>
+      <div class="panel-section-title"><span class="material-icons-outlined">compare</span>A/B 썸네일 비교</div>
       <div class="ab-grid">
         <div class="ab-item">
           <h4>썸네일 A</h4>
           <div class="ab-zone" id="zone-a" onclick="triggerUpload('file-a')">
-            <div class="upload-hint">
-              <span class="material-icons-outlined">add_photo_alternate</span>
-              <span>클릭해서 이미지 업로드</span>
-            </div>
+            <div class="upload-hint"><span class="material-icons-outlined">add_photo_alternate</span><span>클릭해서 이미지 업로드</span></div>
           </div>
           <textarea class="ab-memo" rows="2" placeholder="A안 메모..."></textarea>
           <input type="file" id="file-a" class="hidden-input" accept="image/*" onchange="loadImage(this,'zone-a')">
@@ -366,10 +487,7 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
         <div class="ab-item">
           <h4>썸네일 B</h4>
           <div class="ab-zone" id="zone-b" onclick="triggerUpload('file-b')">
-            <div class="upload-hint">
-              <span class="material-icons-outlined">add_photo_alternate</span>
-              <span>클릭해서 이미지 업로드</span>
-            </div>
+            <div class="upload-hint"><span class="material-icons-outlined">add_photo_alternate</span><span>클릭해서 이미지 업로드</span></div>
           </div>
           <textarea class="ab-memo" rows="2" placeholder="B안 메모..."></textarea>
           <input type="file" id="file-b" class="hidden-input" accept="image/*" onchange="loadImage(this,'zone-b')">
@@ -377,80 +495,41 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
       </div>
     </div>
 
-    <!-- 스코어카드 체크리스트 -->
     <div class="panel-card" style="background:var(--card-bg)">
-      <div class="panel-section-title">
-        <span class="material-icons-outlined">checklist</span>
-        썸네일 품질 체크리스트
-      </div>
+      <div class="panel-section-title"><span class="material-icons-outlined">checklist</span>썸네일 품질 체크리스트</div>
       <div class="checklist">
-        <div class="check-item" id="ci-0">
-          <input type="checkbox" id="c0" onchange="updateScore(0,this.checked)">
-          <label for="c0">3초 안에 주제 파악 가능?</label>
-        </div>
-        <div class="check-item" id="ci-1">
-          <input type="checkbox" id="c1" onchange="updateScore(1,this.checked)">
-          <label for="c1">감정을 자극하는 키워드 포함?</label>
-        </div>
-        <div class="check-item" id="ci-2">
-          <input type="checkbox" id="c2" onchange="updateScore(2,this.checked)">
-          <label for="c2">텍스트 3줄 이하?</label>
-        </div>
-        <div class="check-item" id="ci-3">
-          <input type="checkbox" id="c3" onchange="updateScore(3,this.checked)">
-          <label for="c3">색상 대비 충분히 선명?</label>
-        </div>
-        <div class="check-item" id="ci-4">
-          <input type="checkbox" id="c4" onchange="updateScore(4,this.checked)">
-          <label for="c4">모바일에서 읽히는 폰트 크기?</label>
-        </div>
+        <div class="check-item" id="ci-0"><input type="checkbox" id="c0" onchange="updateScore(0,this.checked)"><label for="c0">3초 안에 주제 파악 가능?</label></div>
+        <div class="check-item" id="ci-1"><input type="checkbox" id="c1" onchange="updateScore(1,this.checked)"><label for="c1">감정을 자극하는 키워드 포함?</label></div>
+        <div class="check-item" id="ci-2"><input type="checkbox" id="c2" onchange="updateScore(2,this.checked)"><label for="c2">텍스트 3줄 이하?</label></div>
+        <div class="check-item" id="ci-3"><input type="checkbox" id="c3" onchange="updateScore(3,this.checked)"><label for="c3">색상 대비 충분히 선명?</label></div>
+        <div class="check-item" id="ci-4"><input type="checkbox" id="c4" onchange="updateScore(4,this.checked)"><label for="c4">모바일에서 읽히는 폰트 크기?</label></div>
       </div>
       <div class="score-display">
         <div class="big-score" id="thumb-score">0</div>
         <div class="score-sub">/ 100 점</div>
         <div id="score-comment" style="font-size:12px;color:var(--text-sub);margin-top:6px">체크박스를 눌러 채점하세요</div>
       </div>
-
       <div class="divider" style="margin-top:16px"></div>
-
-      <!-- 벤치마크 비교 -->
       <div style="margin-top:16px">
-        <div class="panel-section-title" style="margin-bottom:12px">
-          <span class="material-icons-outlined">bar_chart</span>
-          벤치마크 비교
-        </div>
+        <div class="panel-section-title" style="margin-bottom:12px"><span class="material-icons-outlined">bar_chart</span>벤치마크 비교</div>
         <div class="bench-row">
           <div class="bench-item">
-            <div class="bench-label">
-              <span>채널 평균 CTR (레퍼런스)</span>
-              <span style="color:var(--text-main)">4.1%</span>
-            </div>
+            <div class="bench-label"><span>채널 평균 CTR (레퍼런스)</span><span style="color:var(--text-main)">4.1%</span></div>
             <div class="bench-bar-wrap"><div class="bench-bar ref" style="width:41%"></div></div>
           </div>
           <div class="bench-item">
-            <div class="bench-label">
-              <span>내 채널 CTR</span>
-              <div class="bench-input-row">
-                <input type="number" class="bench-input" id="my-ctr" value="3.2" step="0.1" min="0" max="100" onchange="updateBench()">
-                <span>%</span>
-              </div>
+            <div class="bench-label"><span>내 채널 CTR</span>
+              <div class="bench-input-row"><input type="number" class="bench-input" id="my-ctr" value="3.2" step="0.1" min="0" max="100" onchange="updateBench()"><span>%</span></div>
             </div>
             <div class="bench-bar-wrap"><div class="bench-bar mine" id="my-ctr-bar" style="width:32%"></div></div>
           </div>
           <div class="bench-item">
-            <div class="bench-label">
-              <span>채널 평균 Retention (레퍼런스)</span>
-              <span style="color:var(--text-main)">62%</span>
-            </div>
+            <div class="bench-label"><span>채널 평균 Retention (레퍼런스)</span><span style="color:var(--text-main)">62%</span></div>
             <div class="bench-bar-wrap"><div class="bench-bar ref" style="width:62%"></div></div>
           </div>
           <div class="bench-item">
-            <div class="bench-label">
-              <span>내 채널 Retention</span>
-              <div class="bench-input-row">
-                <input type="number" class="bench-input" id="my-ret" value="68" step="1" min="0" max="100" onchange="updateBench()">
-                <span>%</span>
-              </div>
+            <div class="bench-label"><span>내 채널 Retention</span>
+              <div class="bench-input-row"><input type="number" class="bench-input" id="my-ret" value="68" step="1" min="0" max="100" onchange="updateBench()"><span>%</span></div>
             </div>
             <div class="bench-bar-wrap"><div class="bench-bar mine" id="my-ret-bar" style="width:68%"></div></div>
           </div>
@@ -461,13 +540,14 @@ h1,h2,h3,.headline{font-family:'Manrope',sans-serif}
 </div>
 
 </main>
-
 <div class="copied-toast" id="toast">클립보드에 복사됨 ✓</div>
 
 <script>
+// ============================================================
+// DATA
+// ============================================================
 const VIDEOS = [{"id": "UfK0546tzsE", "title": "형제와 남보다 못한 사이가 되는 진짜 이유 (가족 심리학, 편애의 뇌과학)", "views": 5066, "likes": 119, "duration": "12:38", "duration_sec": 758, "date": "2026-04-06", "thumb": "https://i.ytimg.com/vi/UfK0546tzsE/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "bg768ftT5Lc", "title": "'이 말' 습관 하나 바꿨을 뿐인데 인간관계가 20배 편해졌습니다.. 나도 모르게 관계 망치는 말, 살리는 말", "views": 91320, "likes": 2048, "duration": "19:07", "duration_sec": 1147, "date": "2026-03-23", "thumb": "https://i.ytimg.com/vi/bg768ftT5Lc/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "Kcrpy9F_SBI", "title": "\"성격 탓이 아닙니다\" 부정적 생각이 멈추지 않는 진짜 이유와 해결법 (좌뇌를 끄는 법)", "views": 57087, "likes": 1462, "duration": "19:26", "duration_sec": 1166, "date": "2026-03-19", "thumb": "https://i.ytimg.com/vi/Kcrpy9F_SBI/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "oed26o5D60E", "title": "“천재의 두뇌 만들 수 있습니다” 3일만에 40배 뇌 업그레이드 하는 5가지 방법(뇌과학적 공부법)", "views": 786643, "likes": 23044, "duration": "18:32", "duration_sec": 1112, "date": "2026-02-27", "thumb": "https://i.ytimg.com/vi/oed26o5D60E/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "Q1QcBCTVsnc", "title": "“사회성 기르기 이것만 기억하세요” 인간관계가 10배 편해지는 뇌과학 12가지 비법", "views": 44911, "likes": 936, "duration": "20:56", "duration_sec": 1256, "date": "2026-02-26", "thumb": "https://i.ytimg.com/vi/Q1QcBCTVsnc/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "0lynCD-Kp2k", "title": "한국인 95%가 미쳐있는 '최악의 소비 습관'.. 의지 문제가 아니라 뇌가 고장난 겁니다 (쇼핑 중독 탈출법)", "views": 8936, "likes": 195, "duration": "17:39", "duration_sec": 1059, "date": "2026-02-25", "thumb": "https://i.ytimg.com/vi/0lynCD-Kp2k/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "qBCa6rXlPKM", "title": "일론 머스크가 주목한 ‘인스타그램 안 하는 사람’들의 3가지 무서운 특징", "views": 14010, "likes": 357, "duration": "19:06", "duration_sec": 1146, "date": "2026-02-23", "thumb": "https://i.ytimg.com/vi/qBCa6rXlPKM/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "pTJmHs8SNSM", "title": "\"제발 '갓생' 좀 살지 마세요. 당신의 인생이 망가지고 있는 결정적인 신호\"", "views": 30951, "likes": 751, "duration": "15:12", "duration_sec": 912, "date": "2026-02-22", "thumb": "https://i.ytimg.com/vi/pTJmHs8SNSM/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "j-gXGwSe1es", "title": "사회적 고지능자들이 나이 들수록 인간관계를 정리하는 과학적인 이유(뇌과학적 분석)", "views": 19655, "likes": 483, "duration": "19:38", "duration_sec": 1178, "date": "2026-02-20", "thumb": "https://i.ytimg.com/vi/j-gXGwSe1es/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "7GOODwNuA3Q", "title": "“딱 한번만 도움을 줄여보세요” 가장 크게 도와준 사람이 가장 먼저 등을 돌리는 이유와 본모습을 구별하는 방법", "views": 25803, "likes": 992, "duration": "16:43", "duration_sec": 1003, "date": "2026-02-19", "thumb": "https://i.ytimg.com/vi/7GOODwNuA3Q/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "E4sE-4xvyEQ", "title": "“별 거 없습니다” 무서울 정도로 여유로운 사람들의 뇌구조, 마음 편하게 사는 법", "views": 661014, "likes": 14061, "duration": "18:42", "duration_sec": 1122, "date": "2026-02-18", "thumb": "https://i.ytimg.com/vi/E4sE-4xvyEQ/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "Xe0fWSNDeyo", "title": "홀로 맞는 명절, 자책 대신 반드시 해야 할 '이 행동' 1가지 (외로움 관리 루틴)", "views": 7633, "likes": 175, "duration": "10:41", "duration_sec": 641, "date": "2026-02-17", "thumb": "https://i.ytimg.com/vi/Xe0fWSNDeyo/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "tPpyRuTZH1Y", "title": "존중받는 사람과 무시당하는 사람의 결정적인 3가지 차이", "views": 242951, "likes": 6328, "duration": "17:41", "duration_sec": 1061, "date": "2026-02-16", "thumb": "https://i.ytimg.com/vi/tPpyRuTZH1Y/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "aq_nm-uOgw4", "title": "머리로는 아는데 몸이 안 따라준다면? 당신이 '2명'이라는 증거입니다", "views": 3800, "likes": 102, "duration": "14:18", "duration_sec": 858, "date": "2026-02-12", "thumb": "https://i.ytimg.com/vi/aq_nm-uOgw4/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "ELY9Yo_VJJo", "title": "이걸 모르면 평생 고생합니다. 뇌과학이 말하는 빨리 성과내는 법의 진실", "views": 141012, "likes": 3873, "duration": "23:12", "duration_sec": 1392, "date": "2026-02-10", "thumb": "https://i.ytimg.com/vi/ELY9Yo_VJJo/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "Q81Q-FqD0Xg", "title": "불행한 사람의 3가지 습관, 행복해지려면 절대 하면 안됩니다.", "views": 56732, "likes": 1277, "duration": "14:11", "duration_sec": 851, "date": "2026-02-05", "thumb": "https://i.ytimg.com/vi/Q81Q-FqD0Xg/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "AZlQC-cE5sk", "title": "아무것도안해도 녹초가 된다면?깊이 생각하는 사람의 뇌가 24시간 풀가동되는 이유 (뇌과학)", "views": 7202, "likes": 269, "duration": "20:37", "duration_sec": 1237, "date": "2026-02-01", "thumb": "https://i.ytimg.com/vi/AZlQC-cE5sk/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "zGpzZH-i85M", "title": "남 뒷담화 하는 사람 특징과 대처법: 자존감 갉아먹는 사람들에게 휘둘리지 않는 뇌과학적 기술", "views": 47946, "likes": 1054, "duration": "22:16", "duration_sec": 1336, "date": "2026-01-28", "thumb": "https://i.ytimg.com/vi/zGpzZH-i85M/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "JwzImrQNHrQ", "title": "유독 예민한 사람을 위한 뇌과학 솔루션: 자존감 높이는 가장 빠른 방법", "views": 112821, "likes": 2289, "duration": "28:55", "duration_sec": 1735, "date": "2026-01-27", "thumb": "https://i.ytimg.com/vi/JwzImrQNHrQ/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "GlemBNSYgdM", "title": "가까운 관계일수록 가스라이팅 조심하세요, 그들이 당신의 '착함'을 사냥하는 방식", "views": 5742, "likes": 198, "duration": "19:49", "duration_sec": 1189, "date": "2026-01-26", "thumb": "https://i.ytimg.com/vi/GlemBNSYgdM/maxresdefault.jpg", "channel": "한눈에심리학", "category": "Psychology"}, {"id": "YTQ39QKGJ6w", "title": "치즈에 살아있는 벌레를 넣고 먹는다… 인류가 벌레를 먹어온 이유ㅣ의학의 역사", "views": 7220, "likes": 338, "duration": "10:47", "duration_sec": 647, "date": "2026-04-16", "thumb": "https://i.ytimg.com/vi/YTQ39QKGJ6w/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "VwNPIWI4yIA", "title": "내 발 밑에 2m 기생충이 살고 있다면?😱", "views": 23556, "likes": 186, "duration": "1:29", "duration_sec": 89, "date": "2026-04-15", "thumb": "https://i.ytimg.com/vi/VwNPIWI4yIA/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "RQhGpOQBx4s", "title": "의사들도 몰랐던 위고비, 마운자로의 진짜 효과에 대한 논문 정리", "views": 107797, "likes": 1687, "duration": "9:10", "duration_sec": 550, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/RQhGpOQBx4s/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "v46FCLEoB6Q", "title": "백설공주가 남의 집에서 밥 먹고 잠까지 잔 진짜 이유 🫢", "views": 36977, "likes": 213, "duration": "0:53", "duration_sec": 53, "date": "2026-04-13", "thumb": "https://i.ytimg.com/vi/v46FCLEoB6Q/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "rhmZ7Vv97DY", "title": "학교에서 똥 참는 이유… 결국 이렇게 됩니다! 법의학자가 밝힌 몸의 충격 진실", "views": 15321, "likes": 408, "duration": "13:17", "duration_sec": 797, "date": "2026-04-12", "thumb": "https://i.ytimg.com/vi/rhmZ7Vv97DY/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "7F7_FmXd5Tc", "title": "우리가 몰랐던 조선 사형제도... 실제로는 더 잔인했다고?", "views": 37856, "likes": 241, "duration": "1:31", "duration_sec": 91, "date": "2026-04-11", "thumb": "https://i.ytimg.com/vi/7F7_FmXd5Tc/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "OaqXcVBo65I", "title": "“치매보다 무서운 떨림?” 200년 동안 인류를 괴롭힌 이 병의 진짜 정체", "views": 75104, "likes": 1226, "duration": "26:46", "duration_sec": 1606, "date": "2026-04-09", "thumb": "https://i.ytimg.com/vi/OaqXcVBo65I/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "ArxfbkYrSgM", "title": "꼭 알아야 할 펫로스 증후군 치료 시점은?", "views": 20138, "likes": 162, "duration": "1:00", "duration_sec": 60, "date": "2026-04-08", "thumb": "https://i.ytimg.com/vi/ArxfbkYrSgM/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "KKrk2nvAFPc", "title": "신데렐라 마법은 왜 12시에 풀렸을까? 요정의 마법에 숨겨진 의학적인 비밀 ㅣ정신과의사가 본 동화", "views": 58102, "likes": 1241, "duration": "9:46", "duration_sec": 586, "date": "2026-04-07", "thumb": "https://i.ytimg.com/vi/KKrk2nvAFPc/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "nw62eAVIHAA", "title": "기생충 때문에 다리를 절단한다고요? 메디나충의 공포", "views": 31036, "likes": 241, "duration": "1:29", "duration_sec": 89, "date": "2026-04-06", "thumb": "https://i.ytimg.com/vi/nw62eAVIHAA/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "_a32RxlulL8", "title": "건강 챙기라는 의사들의 건강상태는!? (feat. 아뇨아뇨쌤 병원 최초 랜선투어)", "views": 67664, "likes": 1367, "duration": "18:57", "duration_sec": 1137, "date": "2026-04-05", "thumb": "https://i.ytimg.com/vi/_a32RxlulL8/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "AbzDVRCzJNw", "title": "절친보다 '모르는 사람'이 내 정신 건강에 좋은 이유", "views": 18710, "likes": 185, "duration": "0:55", "duration_sec": 55, "date": "2026-04-04", "thumb": "https://i.ytimg.com/vi/AbzDVRCzJNw/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "f7IDAD0sbl4", "title": "백설공주가 현대의 정신과의사를 찾아온다면!?", "views": 60539, "likes": 1240, "duration": "7:52", "duration_sec": 472, "date": "2026-04-02", "thumb": "https://i.ytimg.com/vi/f7IDAD0sbl4/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "TYMwSK3ym4c", "title": "아뇨아뇨쌤 말 듣고 약 없이 고지혈증 완치!?", "views": 34903, "likes": 268, "duration": "0:54", "duration_sec": 54, "date": "2026-04-01", "thumb": "https://i.ytimg.com/vi/TYMwSK3ym4c/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "soWiwn0R8lw", "title": "사람 몸에 벌레가 산다? 눈이랑 뇌까지…기생충의 충격적인 역사", "views": 175216, "likes": 2599, "duration": "11:43", "duration_sec": 703, "date": "2026-03-31", "thumb": "https://i.ytimg.com/vi/soWiwn0R8lw/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "fImNQue9TRI", "title": "왜 키보드는 인체공학적이지 않을까? ㅣ의학의 역사", "views": 31007, "likes": 201, "duration": "1:16", "duration_sec": 76, "date": "2026-03-30", "thumb": "https://i.ytimg.com/vi/fImNQue9TRI/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "MfJW8FihkG8", "title": "독공고수의 사춘기 자녀 키우는 비결", "views": 39102, "likes": 811, "duration": "25:35", "duration_sec": 1535, "date": "2026-03-29", "thumb": "https://i.ytimg.com/vi/MfJW8FihkG8/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "ozOMHjj1ikE", "title": "겉으론 완벽한 당신이 자꾸만 방전되는 이유 (조용한 번아웃)", "views": 41310, "likes": 416, "duration": "0:56", "duration_sec": 56, "date": "2026-03-28", "thumb": "https://i.ytimg.com/vi/ozOMHjj1ikE/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "JRMgt3OABgg", "title": "이런 정신과는 바로 나오세요… 의사가 말하는 위험 신호", "views": 472554, "likes": 6209, "duration": "9:07", "duration_sec": 547, "date": "2026-03-26", "thumb": "https://i.ytimg.com/vi/JRMgt3OABgg/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "CreEXs1l4ZE", "title": "수염이 덥수룩한 여성? 다낭성 난소 증후군의 비밀", "views": 27406, "likes": 168, "duration": "1:28", "duration_sec": 88, "date": "2026-03-25", "thumb": "https://i.ytimg.com/vi/CreEXs1l4ZE/maxresdefault.jpg", "channel": "닥터프렌즈", "category": "Health"}, {"id": "cL0IF5IYhXQ", "title": "ADHD & Anxiety  Are You Struggling With Both?", "views": 503, "likes": 36, "duration": "0:53", "duration_sec": 53, "date": "2026-04-16", "thumb": "https://i.ytimg.com/vi/cL0IF5IYhXQ/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "YAPBM2_AkPk", "title": "How to Sleep Less Hours and Wake Up Feeling Refreshed (Psychology-Backed)", "views": 10750, "likes": 1259, "duration": "6:48", "duration_sec": 408, "date": "2026-04-16", "thumb": "https://i.ytimg.com/vi/YAPBM2_AkPk/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "flX7ewPPgiA", "title": "How to Quiet Sexual Thoughts Gently", "views": 15014, "likes": 1786, "duration": "5:28", "duration_sec": 328, "date": "2026-04-15", "thumb": "https://i.ytimg.com/vi/flX7ewPPgiA/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "Tev5Q60LC30", "title": "Please Watch This (It Means A Lot To Us)", "views": 29935, "likes": 5982, "duration": "1:12", "duration_sec": 72, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/Tev5Q60LC30/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "t3GcpbXaKQI", "title": "You Didn’t Find This… It Found You (Because You’re Overwhelmed)", "views": 21284, "likes": 2034, "duration": "8:10", "duration_sec": 490, "date": "2026-04-13", "thumb": "https://i.ytimg.com/vi/t3GcpbXaKQI/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "IJ1uIOLBEcA", "title": "LIVE: How to Stop an Anxiety Spiral the Moment It Starts (with Psych2Go's Monica Taing)", "views": 11674, "likes": 767, "duration": "37:42", "duration_sec": 2262, "date": "2026-04-12", "thumb": "https://i.ytimg.com/vi/IJ1uIOLBEcA/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "y3qlIaqlJ7A", "title": "If You See This Video… It’s a Sign You’re Not Okay", "views": 72237, "likes": 6882, "duration": "3:51", "duration_sec": 231, "date": "2026-04-12", "thumb": "https://i.ytimg.com/vi/y3qlIaqlJ7A/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "gh-zXu-mnYI", "title": "Please Watch This Video When You Have Time", "views": 72951, "likes": 7341, "duration": "5:54", "duration_sec": 354, "date": "2026-04-11", "thumb": "https://i.ytimg.com/vi/gh-zXu-mnYI/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "OlJjXawz-dk", "title": "Behaviors That Actually Reveal High IQ", "views": 36627, "likes": 2265, "duration": "5:25", "duration_sec": 325, "date": "2026-04-10", "thumb": "https://i.ytimg.com/vi/OlJjXawz-dk/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "DmWBKSagvSE", "title": "Why Healing Feels Like You’re Getting Worse", "views": 44104, "likes": 3638, "duration": "9:02", "duration_sec": 542, "date": "2026-04-10", "thumb": "https://i.ytimg.com/vi/DmWBKSagvSE/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "mcxygKzsgS8", "title": "BEFORE YOU GIVE UP ON LOVE, WATCH THIS", "views": 23430, "likes": 2022, "duration": "6:46", "duration_sec": 406, "date": "2026-04-09", "thumb": "https://i.ytimg.com/vi/mcxygKzsgS8/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "fKNkdUGapSk", "title": "Don’t Skip This If Anxiety Is Taking Over", "views": 25781, "likes": 718, "duration": "0:29", "duration_sec": 29, "date": "2026-04-09", "thumb": "https://i.ytimg.com/vi/fKNkdUGapSk/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "8CUnDgnCEis", "title": "You WANT to DISAPPEAR, but Not Die", "views": 29764, "likes": 2274, "duration": "3:17", "duration_sec": 197, "date": "2026-04-07", "thumb": "https://i.ytimg.com/vi/8CUnDgnCEis/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "tRMs7ncnIMA", "title": "The ONE VIDEO that we hope you watch IS THIS", "views": 134834, "likes": 11392, "duration": "9:13", "duration_sec": 553, "date": "2026-04-07", "thumb": "https://i.ytimg.com/vi/tRMs7ncnIMA/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "7tsmqaLMBrc", "title": "This Isn’t Love… It’s Lust (And It’s Fooling You)", "views": 86696, "likes": 4737, "duration": "6:40", "duration_sec": 400, "date": "2026-04-06", "thumb": "https://i.ytimg.com/vi/7tsmqaLMBrc/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "yYHKboSA7jE", "title": "What Happens If You've Been Through Too Much", "views": 137182, "likes": 10570, "duration": "8:14", "duration_sec": 494, "date": "2026-04-05", "thumb": "https://i.ytimg.com/vi/yYHKboSA7jE/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "fR4D09QshsY", "title": "Why You Feel Overwhelmed in Public (Even If You’re “Fine”)", "views": 26060, "likes": 2058, "duration": "4:16", "duration_sec": 256, "date": "2026-04-04", "thumb": "https://i.ytimg.com/vi/fR4D09QshsY/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "vP6DbSjjQ1E", "title": "Why Am I Always Horny - Sexual Intrusive Thoughts Explained", "views": 435167, "likes": 29397, "duration": "4:55", "duration_sec": 295, "date": "2026-04-04", "thumb": "https://i.ytimg.com/vi/vP6DbSjjQ1E/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "WcgcPWo7tO0", "title": "How To BUILD an UNBREAKABLE mindset (PREVIEW)", "views": 12831, "likes": 955, "duration": "0:25", "duration_sec": 25, "date": "2026-04-03", "thumb": "https://i.ytimg.com/vi/WcgcPWo7tO0/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "y3gxDIb-Skw", "title": "7 Signs You’re Lonely in Your Relationship", "views": 23838, "likes": 1287, "duration": "7:27", "duration_sec": 447, "date": "2026-04-01", "thumb": "https://i.ytimg.com/vi/y3gxDIb-Skw/maxresdefault.jpg", "channel": "Psych2Go", "category": "Psychology"}, {"id": "zwJ8GvjszD8", "title": "Where did we pick up the fawning trauma response? #fawning #ptsd #trauma", "views": 7046, "likes": 270, "duration": "0:18", "duration_sec": 18, "date": "2026-04-15", "thumb": "https://i.ytimg.com/vi/zwJ8GvjszD8/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "xH1qKVEZ2l4", "title": "How will they know if you shrink yourself or don’t communicate? #communicationskills", "views": 3797, "likes": 144, "duration": "0:13", "duration_sec": 13, "date": "2026-04-15", "thumb": "https://i.ytimg.com/vi/xH1qKVEZ2l4/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "HqbDsWq51ro", "title": "A practical way to stop fawning #fawning #fightorflight", "views": 3921, "likes": 396, "duration": "1:28", "duration_sec": 88, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/HqbDsWq51ro/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "_GiR0tJn-PU", "title": "Self explanatory. Stop doing it. #feelings", "views": 6539, "likes": 309, "duration": "0:20", "duration_sec": 20, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/_GiR0tJn-PU/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "XzVLuUZebS8", "title": "What is fawning and do you have it? #fawning", "views": 5312, "likes": 330, "duration": "0:42", "duration_sec": 42, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/XzVLuUZebS8/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "O9OJ2k-XjT0", "title": "How and why to trust your therapist #therapy #therapist", "views": 4328, "likes": 189, "duration": "0:56", "duration_sec": 56, "date": "2026-04-14", "thumb": "https://i.ytimg.com/vi/O9OJ2k-XjT0/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "CSz4m5ONKSs", "title": "You Think You’re Nice… But it’s Just Fawning", "views": 6629, "likes": 542, "duration": "11:07", "duration_sec": 667, "date": "2026-04-13", "thumb": "https://i.ytimg.com/vi/CSz4m5ONKSs/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "cozVKuYZuqU", "title": "Forgiveness can come later #forgiveness #beangry", "views": 5908, "likes": 467, "duration": "1:22", "duration_sec": 82, "date": "2026-04-12", "thumb": "https://i.ytimg.com/vi/cozVKuYZuqU/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "_2NHAkpAKbE", "title": "Your attachment style stems from your childhood experience #childhood #attachmentstyle", "views": 4239, "likes": 299, "duration": "1:30", "duration_sec": 90, "date": "2026-04-08", "thumb": "https://i.ytimg.com/vi/_2NHAkpAKbE/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "npgonoBTmHo", "title": "The mental and emotional struggle with limerence #limerence", "views": 8984, "likes": 500, "duration": "1:31", "duration_sec": 91, "date": "2026-04-08", "thumb": "https://i.ytimg.com/vi/npgonoBTmHo/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "MOX2NAy0r10", "title": "What is limerence? Sound familiar? #limerence", "views": 12763, "likes": 257, "duration": "0:10", "duration_sec": 10, "date": "2026-04-07", "thumb": "https://i.ytimg.com/vi/MOX2NAy0r10/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "sqoDaRM8brA", "title": "Why You Can’t Stop Thinking About Them", "views": 11326, "likes": 716, "duration": "17:33", "duration_sec": 1053, "date": "2026-04-06", "thumb": "https://i.ytimg.com/vi/sqoDaRM8brA/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "lKIveeeDmXQ", "title": "Even in the same family, your experience can differ #ptsd #childhoodtrauma", "views": 23682, "likes": 882, "duration": "0:28", "duration_sec": 28, "date": "2026-04-05", "thumb": "https://i.ytimg.com/vi/lKIveeeDmXQ/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "isEB96PWtTQ", "title": "This is really true for most forms of addiction or disorders #addiction #disorder", "views": 9915, "likes": 411, "duration": "0:39", "duration_sec": 39, "date": "2026-04-05", "thumb": "https://i.ytimg.com/vi/isEB96PWtTQ/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "luOzW-mGVi8", "title": "And also why are you going off your medication? #medication #depressed #anxiety", "views": 11695, "likes": 402, "duration": "0:27", "duration_sec": 27, "date": "2026-04-02", "thumb": "https://i.ytimg.com/vi/luOzW-mGVi8/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "EPDMnYKgouY", "title": "You checking in will actually help them #healing", "views": 12299, "likes": 568, "duration": "0:31", "duration_sec": 31, "date": "2026-04-02", "thumb": "https://i.ytimg.com/vi/EPDMnYKgouY/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "IcIeBGQ68tM", "title": "The easiest way to healthier relationships #dating #datingadvice", "views": 5074, "likes": 356, "duration": "0:51", "duration_sec": 51, "date": "2026-03-31", "thumb": "https://i.ytimg.com/vi/IcIeBGQ68tM/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "lIhf2TItDDQ", "title": "Common relationship patterns for anxious and avoidant attachment and what to do instead #avoidant", "views": 9269, "likes": 630, "duration": "1:38", "duration_sec": 98, "date": "2026-03-30", "thumb": "https://i.ytimg.com/vi/lIhf2TItDDQ/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "qmzr_2YHFZs", "title": "If you didn’t, wait until the end. #childhoodemotionalneglect #secureattachment", "views": 18796, "likes": 1038, "duration": "1:01", "duration_sec": 61, "date": "2026-03-30", "thumb": "https://i.ytimg.com/vi/qmzr_2YHFZs/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}, {"id": "qMtGClDVa28", "title": "Secure Attachment: Your Attachment Style Won't Change Until You Do This", "views": 7767, "likes": 525, "duration": "12:43", "duration_sec": 763, "date": "2026-03-30", "thumb": "https://i.ytimg.com/vi/qMtGClDVa28/maxresdefault.jpg", "channel": "Kati Morton", "category": "Psychology"}];
 
-// Pattern tagging (heuristic based on title)
 function guessPattern(v) {
   const t = v.title;
   if (/\d+가지|\d+배|\d+일|\d+초|\d+분|\d+%|\d+번|\d+단계/.test(t)) return 'Number';
@@ -475,14 +555,11 @@ function guessPattern(v) {
   if (/나|당신|우리|사람|인간|심리/.test(t)) return 'Person';
   return 'Minimal';
 }
-
 VIDEOS.forEach(v => { v.pattern = guessPattern(v); });
 
-let currentCat = 'All';
-let currentSort = 'views';
-let currentPattern = 'All';
-let selectedVideo = null;
-
+// ============================================================
+// TABS
+// ============================================================
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
@@ -490,54 +567,43 @@ function switchTab(id, btn) {
   btn.classList.add('active');
 }
 
+// ============================================================
+// REFERENCE TAB
+// ============================================================
+let currentCat = 'All', currentSort = 'views', currentPattern = 'All';
+
 function filterCat(cat, btn) {
   currentCat = cat;
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderGrid();
 }
-
 function filterPattern(pat, btn) {
   currentPattern = pat;
   document.querySelectorAll('.pat-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderGrid();
 }
-
-function sortVideos(val) {
-  currentSort = val;
-  renderGrid();
-}
-
+function sortVideos(val) { currentSort = val; renderGrid(); }
 function fmtViews(n) {
-  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
-  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  if (n >= 1000000) return (n/1e6).toFixed(1)+'M';
+  if (n >= 1000) return (n/1000).toFixed(1)+'K';
   return n.toString();
 }
-
 function renderGrid() {
   let vids = VIDEOS.filter(v => {
     if (currentCat !== 'All' && v.category !== currentCat) return false;
     if (currentPattern !== 'All' && v.pattern !== currentPattern) return false;
     return true;
   });
-
   if (currentCat === 'Travel' || currentCat === 'Healing') {
-    document.getElementById('video-grid').innerHTML = `
-      <div class="coming-soon" style="grid-column:1/-1">
-        <span class="material-icons-outlined">hourglass_empty</span>
-        <h3>Coming Soon</h3>
-        <p style="font-size:13px">데이터 수집 예정입니다</p>
-      </div>`;
+    document.getElementById('video-grid').innerHTML = `<div class="coming-soon" style="grid-column:1/-1"><span class="material-icons-outlined">hourglass_empty</span><h3>Coming Soon</h3><p style="font-size:13px">데이터 수집 예정입니다</p></div>`;
     return;
   }
-
   if (currentSort === 'views') vids.sort((a,b) => b.views - a.views);
   else if (currentSort === 'date') vids.sort((a,b) => b.date.localeCompare(a.date));
   else if (currentSort === 'duration') vids.sort((a,b) => b.duration_sec - a.duration_sec);
-
-  const grid = document.getElementById('video-grid');
-  grid.innerHTML = vids.map(v => `
+  document.getElementById('video-grid').innerHTML = vids.map(v => `
     <div class="video-card">
       <div class="thumb-wrap">
         <img src="${v.thumb}" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'">
@@ -551,31 +617,347 @@ function renderGrid() {
           <span><span class="material-icons-outlined">thumb_up</span>${fmtViews(v.likes)}</span>
           <span><span class="material-icons-outlined">calendar_today</span>${v.date}</span>
         </div>
-        <button class="card-cta" onclick="selectForPlan(${JSON.stringify(v).replace(/"/g, '&quot;')})">
-          이 스타일로 기획하기 →
-        </button>
+        <button class="card-cta" onclick='selectForPlan(${JSON.stringify(v)})'>이 스타일로 기획하기 →</button>
       </div>
     </div>
   `).join('');
 }
 
+// ============================================================
+// THUMBNAIL GENERATOR (Canvas API)
+// ============================================================
+
+// Category presets: {bg, fg, accent, subBg}
+const CAT_PRESETS = {
+  Health:     { bg:'#0d1f2d', fg:'#f0faf5', accent:'#2ecc71', subBg:'rgba(46,204,113,0.15)' },
+  Psychology: { bg:'#1a1a2e', fg:'#e3e0f7', accent:'#9b59b6', subBg:'rgba(155,89,182,0.15)' },
+  Travel:     { bg:'#0d2137', fg:'#e8f4fd', accent:'#3498db', subBg:'rgba(52,152,219,0.15)' },
+  Healing:    { bg:'#1f1a0d', fg:'#fef9f0', accent:'#f39c12', subBg:'rgba(243,156,18,0.15)' },
+};
+
+const BG_PRESETS = ['#0d1f2d','#1a1a2e','#1f1a0d','#0d2137','#2d2d44','#1e1e2e','#0a0a0a','#ffffff'];
+const FG_PRESETS = ['#f5f5f5','#ffffff','#fef9f0','#e3e0f7','#000000','#ffd700','#4edea3','#ff6b6b'];
+
+// Pat selection state
+let selCat = 'Health', selPat = 'Text';
+
+function selectSeg(btn, type) {
+  const group = btn.parentElement.querySelectorAll('.seg-btn');
+  group.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (type === 'cat') {
+    selCat = btn.dataset.cat;
+    applyPreset();
+  } else {
+    selPat = btn.dataset.pat;
+  }
+}
+
+function applyPreset() {
+  const p = CAT_PRESETS[selCat];
+  if (!p) return;
+  document.getElementById('g-bg').value = p.bg;
+  document.getElementById('g-bg-hex').value = p.bg;
+  document.getElementById('g-fg').value = p.fg;
+  document.getElementById('g-fg-hex').value = p.fg;
+  document.getElementById('g-accent').value = p.accent;
+  document.getElementById('g-accent-hex').value = p.accent;
+}
+
+function syncColor(pickId, hexId) {
+  document.getElementById(hexId).value = document.getElementById(pickId).value;
+}
+function syncHex(hexId, pickId) {
+  const v = document.getElementById(hexId).value;
+  if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById(pickId).value = v;
+}
+
+function initPresets() {
+  const bgWrap = document.getElementById('bg-presets');
+  const fgWrap = document.getElementById('fg-presets');
+  BG_PRESETS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'preset-dot';
+    d.style.background = c;
+    d.style.border = c === '#ffffff' ? '2px solid #555' : '2px solid transparent';
+    d.title = c;
+    d.onclick = () => { document.getElementById('g-bg').value = c; document.getElementById('g-bg-hex').value = c; };
+    bgWrap.appendChild(d);
+  });
+  FG_PRESETS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'preset-dot';
+    d.style.background = c;
+    d.style.border = c === '#ffffff' ? '2px solid #555' : '2px solid transparent';
+    d.title = c;
+    d.onclick = () => { document.getElementById('g-fg').value = c; document.getElementById('g-fg-hex').value = c; };
+    fgWrap.appendChild(d);
+  });
+}
+
+// Wrap text for canvas
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  // Split by natural line breaks first, then word-wrap
+  const chars = text.split('');
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxW && line.length > 0) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
+  return lines.length;
+}
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function generateThumbnail() {
+  const title = document.getElementById('g-title').value.trim();
+  if (!title) { alert('메인 제목을 입력해주세요'); return; }
+
+  const sub   = document.getElementById('g-sub').value.trim();
+  const bg    = document.getElementById('g-bg').value;
+  const fg    = document.getElementById('g-fg').value;
+  const acc   = document.getElementById('g-accent').value;
+  const fs    = parseInt(document.getElementById('g-fontsize').value);
+  const ch    = document.getElementById('g-channel').value.trim();
+  const cat   = selCat;
+  const pat   = selPat;
+  const preset = CAT_PRESETS[cat] || CAT_PRESETS.Health;
+
+  const canvas = document.getElementById('thumb-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1280, H = 720;
+  ctx.clearRect(0, 0, W, H);
+
+  // ---- BACKGROUND ----
+  if (pat === 'Minimal') {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // subtle grid pattern
+    ctx.strokeStyle = hexToRgba(fg, 0.04);
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  } else if (pat === 'Person') {
+    // Dark gradient, right side brighter for person image placeholder
+    const grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, bg);
+    grad.addColorStop(0.5, bg);
+    grad.addColorStop(1, hexToRgba(acc, 0.3));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    // Right accent panel
+    const rGrad = ctx.createLinearGradient(W*0.5, 0, W, 0);
+    rGrad.addColorStop(0, 'transparent');
+    rGrad.addColorStop(1, hexToRgba(acc, 0.15));
+    ctx.fillStyle = rGrad;
+    ctx.fillRect(0, 0, W, H);
+  } else if (pat === 'Number') {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // Bold diagonal accent strip
+    ctx.save();
+    ctx.translate(W*0.7, 0);
+    ctx.rotate(Math.PI/6);
+    const stripGrad = ctx.createLinearGradient(0, 0, 200, H*1.5);
+    stripGrad.addColorStop(0, hexToRgba(acc, 0.2));
+    stripGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = stripGrad;
+    ctx.fillRect(-100, -100, 300, H*2);
+    ctx.restore();
+  } else {
+    // Text type: dark bg + subtle left accent line
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, bg);
+    grad.addColorStop(1, hexToRgba(acc, 0.08));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    // Left accent bar
+    ctx.fillStyle = acc;
+    ctx.fillRect(0, 0, 8, H);
+  }
+
+  // ---- DECORATIVE ELEMENTS ----
+  // Top-right glow circle
+  const glowGrad = ctx.createRadialGradient(W*0.85, H*0.15, 0, W*0.85, H*0.15, 220);
+  glowGrad.addColorStop(0, hexToRgba(acc, 0.15));
+  glowGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Bottom glow
+  const bottomGlow = ctx.createRadialGradient(W*0.3, H*0.95, 0, W*0.3, H*0.95, 300);
+  bottomGlow.addColorStop(0, hexToRgba(acc, 0.08));
+  bottomGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = bottomGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  // ---- TEXT LAYOUT BY PATTERN ----
+  const pad = 80;
+  const maxW = pat === 'Person' ? W * 0.55 : W - pad * 2;
+
+  // Helper: draw rounded rect
+  function roundRect(x, y, w, h, r, fill) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y); ctx.arcTo(x+w,y,x+w,y+r,r);
+    ctx.lineTo(x+w, y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r, y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+    ctx.lineTo(x, y+r); ctx.arcTo(x,y,x+r,y,r);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  // Category badge
+  const catLabels = {Health:'건강',Psychology:'심리',Travel:'여행',Healing:'힐링'};
+  const badgeText = catLabels[cat] || cat;
+  ctx.font = `bold 28px 'Noto Sans KR', sans-serif`;
+  const bw = ctx.measureText(badgeText).width + 32;
+  const bx = pat === 'Person' ? pad : (pat === 'Minimal' ? W/2 - bw/2 : pad + 8);
+  const by = pat === 'Text' ? 48 : 48;
+  roundRect(bx, by, bw, 46, 10, acc);
+  ctx.fillStyle = '#003824';
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeText, bx + bw/2, by + 32);
+
+  // Main title
+  ctx.textAlign = 'left';
+  const titleX = (pat === 'Minimal') ? W/2 : pad + (pat === 'Text' ? 8 : 0);
+  if (pat === 'Minimal') ctx.textAlign = 'center';
+
+  let titleY;
+  if (pat === 'Number') titleY = H * 0.3;
+  else if (pat === 'Person') titleY = H * 0.38;
+  else if (pat === 'Minimal') titleY = H * 0.36;
+  else titleY = H * 0.32;  // Text
+
+  const lineH = fs * 1.25;
+  ctx.font = `900 ${fs}px 'Noto Sans KR', sans-serif`;
+  ctx.fillStyle = fg;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 4;
+  const numLines = wrapText(ctx, title, titleX, titleY, maxW, lineH);
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Accent underline after title
+  const lineEndY = titleY + numLines * lineH + 10;
+  const ulW = pat === 'Minimal' ? 120 : Math.min(maxW * 0.4, 300);
+  const ulX = pat === 'Minimal' ? W/2 - ulW/2 : (pat === 'Text' ? pad + 8 : pad);
+  ctx.fillStyle = acc;
+  ctx.fillRect(ulX, lineEndY, ulW, 6);
+
+  // Sub text
+  if (sub) {
+    const subY = lineEndY + 30;
+    const subFS = Math.round(fs * 0.38);
+    ctx.font = `600 ${subFS}px 'Noto Sans KR', sans-serif`;
+    ctx.fillStyle = hexToRgba(fg, 0.75);
+    if (pat === 'Minimal') {
+      ctx.textAlign = 'center';
+      ctx.fillText(sub, W/2, subY);
+    } else {
+      ctx.textAlign = 'left';
+      // Sub background pill
+      const sw = Math.min(ctx.measureText(sub).width + 24, maxW);
+      roundRect(ulX, subY - subFS, sw, subFS + 16, 8, hexToRgba(acc, 0.12));
+      ctx.fillStyle = hexToRgba(fg, 0.85);
+      ctx.fillText(sub, ulX + 12, subY + 2);
+    }
+  }
+  ctx.textAlign = 'left';
+
+  // Number pattern: big decorative number
+  if (pat === 'Number') {
+    ctx.font = `900 280px 'Manrope', sans-serif`;
+    ctx.fillStyle = hexToRgba(acc, 0.12);
+    ctx.textAlign = 'right';
+    ctx.fillText('#', W - 60, H - 40);
+    ctx.textAlign = 'left';
+  }
+
+  // Person pattern: silhouette area hint
+  if (pat === 'Person') {
+    // Right area: person placeholder circle
+    ctx.beginPath();
+    ctx.arc(W * 0.8, H * 0.45, 160, 0, Math.PI * 2);
+    ctx.fillStyle = hexToRgba(acc, 0.06);
+    ctx.fill();
+    ctx.strokeStyle = hexToRgba(acc, 0.2);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = `48px 'Noto Sans KR', sans-serif`;
+    ctx.fillStyle = hexToRgba(acc, 0.3);
+    ctx.textAlign = 'center';
+    ctx.fillText('👤', W * 0.8, H * 0.48 + 20);
+    ctx.textAlign = 'left';
+    // Arrow hint
+    ctx.font = `bold 22px 'Noto Sans KR', sans-serif`;
+    ctx.fillStyle = hexToRgba(fg, 0.3);
+    ctx.fillText('인물 이미지 영역', W * 0.68, H * 0.72);
+  }
+
+  // ---- CHANNEL WATERMARK ----
+  if (ch) {
+    ctx.font = `600 26px 'Noto Sans KR', sans-serif`;
+    ctx.fillStyle = hexToRgba(fg, 0.5);
+    ctx.textAlign = 'right';
+    ctx.fillText(ch, W - pad, H - 36);
+    ctx.textAlign = 'left';
+  }
+
+  // ---- BOTTOM ACCENT BAR ----
+  ctx.fillStyle = acc;
+  ctx.fillRect(0, H - 6, W, 6);
+
+  // Show canvas
+  document.getElementById('canvas-placeholder').style.display = 'none';
+  canvas.style.display = 'block';
+  document.getElementById('btn-dl').disabled = false;
+}
+
+function downloadThumb() {
+  const canvas = document.getElementById('thumb-canvas');
+  const title = document.getElementById('g-title').value.trim().substring(0, 20).replace(/[/\\?%*:|"<>]/g,'_') || 'thumbnail';
+  const a = document.createElement('a');
+  a.download = `thumbnail_${title}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+// ============================================================
+// PLAN TAB (existing)
+// ============================================================
+let selectedVideo = null;
+
 function selectForPlan(v) {
   selectedVideo = v;
-  // Switch to plan tab
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-plan').classList.add('active');
   document.querySelectorAll('.nav-tab')[1].classList.add('active');
 
-  // Update preview
   const pt = document.getElementById('preview-thumb');
   pt.innerHTML = `<img src="${v.thumb}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px" onerror="this.src='https://i.ytimg.com/vi/${v.id}/hqdefault.jpg'">`;
-
   document.getElementById('preview-info').style.display = 'block';
   document.getElementById('preview-title').textContent = v.title;
   document.getElementById('preview-meta').textContent = v.channel + ' · ' + fmtViews(v.views) + ' views · ' + v.date;
 
-  // Update concept guide
   const patterns = {Text:'텍스트형',Number:'숫자형',Person:'인물형',Minimal:'미니멀형'};
   document.getElementById('guide-pattern').textContent = patterns[v.pattern] || '텍스트형';
   const positions = {Text:'상단 중심',Number:'중앙 강조',Person:'하단 배치',Minimal:'중앙 정렬'};
@@ -590,11 +972,11 @@ function selectForPlan(v) {
   const cols = palettes[v.pattern] || palettes.Text;
   document.getElementById('guide-colors').innerHTML = cols.map(c => `<div class="swatch" style="background:${c};border-color:${c}88"></div>`).join('') + cols.map(c => `<span style="font-size:10px;color:var(--text-sub);margin-left:4px;align-self:center">${c}</span>`).join('');
 
-  // Generate prompt
+  // Auto-fill generator title from selected video
+  document.getElementById('g-title').value = v.title;
   updatePrompt();
 }
 
-// Title generation
 const titlePatterns = [
   kw => `${kw}, 아무도 알려주지 않는 진짜 이유`,
   kw => `${kw} 했더니 인생이 바뀌었습니다`,
@@ -611,43 +993,33 @@ const titlePatterns = [
 function generateTitles() {
   const kw = document.getElementById('kw-input').value.trim();
   if (!kw) { alert('키워드를 입력하세요'); return; }
-
-  // Shuffle and pick 5
   const shuffled = [...titlePatterns].sort(() => Math.random() - 0.5).slice(0, 5);
   const titles = shuffled.map(fn => fn(kw));
-
   document.getElementById('title-list').innerHTML = titles.map(t => `
     <div class="title-item" onclick="copyText('${t.replace(/'/g, "\'")}')">
       <span>${t}</span>
       <span class="material-icons-outlined copy-icon">content_copy</span>
     </div>
   `).join('');
-
-  // Update prompt
   updatePrompt(kw);
 }
 
 function updatePrompt(kw) {
-  const k = kw || document.getElementById('kw-input').value.trim() || (selectedVideo ? selectedVideo.title.substring(0,10) : '주제');
+  const k = kw || document.getElementById('kw-input').value.trim() || '주제';
   const p = selectedVideo ? selectedVideo.pattern : 'Text';
   const prompts = {
-    Text: `한국인 30대, 진지한 표정, 어두운 스튜디오 배경, 강렬한 조명, 텍스트 오버레이용 여백, 감성적 분위기, 16:9, 4K`,
-    Number: `깔끔한 인포그래픽 스타일, 숫자 강조, 흰 배경, 미니멀 디자인, 파란색 포인트, 16:9`,
-    Person: `30대 한국인, 표정 강조, 어두운 배경, 창가 자연광, 따뜻한 색조, 감성 사진, 16:9`,
-    Minimal: `미니멀 일러스트, 단색 배경, 아이콘 중심, 여백 충분, 깔끔한 레이아웃, 16:9`,
+    Text:'한국인 30대, 진지한 표정, 어두운 스튜디오 배경, 강렬한 조명, 텍스트 오버레이용 여백, 감성적 분위기, 16:9, 4K',
+    Number:'깔끔한 인포그래픽 스타일, 숫자 강조, 흰 배경, 미니멀 디자인, 파란색 포인트, 16:9',
+    Person:'30대 한국인, 표정 강조, 어두운 배경, 창가 자연광, 따뜻한 색조, 감성 사진, 16:9',
+    Minimal:'미니멀 일러스트, 단색 배경, 아이콘 중심, 여백 충분, 깔끔한 레이아웃, 16:9',
   };
   document.getElementById('prompt-output').value = prompts[p] || prompts.Text;
 }
 
-function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => showToast());
-}
-
+function copyText(text) { navigator.clipboard.writeText(text).then(() => showToast()); }
 function copyPrompt() {
-  const txt = document.getElementById('prompt-output').value;
-  navigator.clipboard.writeText(txt).then(() => showToast('프롬프트 복사됨 ✓'));
+  navigator.clipboard.writeText(document.getElementById('prompt-output').value).then(() => showToast('프롬프트 복사됨 ✓'));
 }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg || '클립보드에 복사됨 ✓';
@@ -655,11 +1027,10 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-// A/B upload
-function triggerUpload(id) {
-  document.getElementById(id).click();
-}
-
+// ============================================================
+// ANALYSIS TAB
+// ============================================================
+function triggerUpload(id) { document.getElementById(id).click(); }
 function loadImage(input, zoneId) {
   const file = input.files[0];
   if (!file) return;
@@ -669,26 +1040,27 @@ function loadImage(input, zoneId) {
   zone.onclick = () => {};
 }
 
-// Checklist
 let checks = [false,false,false,false,false];
 function updateScore(i, val) {
   checks[i] = val;
   document.getElementById('ci-'+i).classList.toggle('checked', val);
   const score = checks.filter(Boolean).length * 20;
   document.getElementById('thumb-score').textContent = score;
-  const comments = {0:'체크박스를 눌러 채점하세요', 20:'아직 개선이 많이 필요해요', 40:'조금 더 다듬어보세요', 60:'나쁘지 않아요! 개선 여지 있음', 80:'좋은 썸네일입니다 👍', 100:'완벽한 썸네일! 🎯'};
+  const comments = {0:'체크박스를 눌러 채점하세요',20:'아직 개선이 많이 필요해요',40:'조금 더 다듬어보세요',60:'나쁘지 않아요! 개선 여지 있음',80:'좋은 썸네일입니다 👍',100:'완벽한 썸네일! 🎯'};
   document.getElementById('score-comment').textContent = comments[score] || '';
 }
-
-// Benchmark bars
 function updateBench() {
   const ctr = parseFloat(document.getElementById('my-ctr').value) || 0;
   const ret = parseFloat(document.getElementById('my-ret').value) || 0;
-  document.getElementById('my-ctr-bar').style.width = Math.min(ctr*10, 100) + '%';
-  document.getElementById('my-ret-bar').style.width = Math.min(ret, 100) + '%';
+  document.getElementById('my-ctr-bar').style.width = Math.min(ctr*10,100)+'%';
+  document.getElementById('my-ret-bar').style.width = Math.min(ret,100)+'%';
 }
 
-// Initial render
+// ============================================================
+// INIT
+// ============================================================
+initPresets();
+applyPreset();
 renderGrid();
 </script>
 </body>
